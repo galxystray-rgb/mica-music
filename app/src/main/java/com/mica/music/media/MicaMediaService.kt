@@ -84,6 +84,7 @@ class MicaMediaService : MediaSessionService() {
     private val exoPlayer: ExoPlayer? get() = playbackStackLifecycle.exoPlayer
     private val compositePlayer: MicaCompositePlayer? get() = playbackStackLifecycle.player
     private var replayGainStateOwner: ReplayGainStateOwner? = null
+    private var vocalSeparationStateOwner: com.mica.music.media.vocalsep.VocalSeparationStateOwner? = null
     private var spectrumAnalyzerStateOwner: SpectrumAnalyzerStateOwner? = null
     private var activeOutputPath: AudioOutputPathConfig = AudioOutputPathConfig.PRODUCTION
     private val inProcessBridge: InProcessPlaybackBridge by lazy(LazyThreadSafetyMode.NONE) {
@@ -706,6 +707,10 @@ class MicaMediaService : MediaSessionService() {
             installAudioPipelineCoordinator(stack.exoPlayer)
             wireEqualizerAndSpectrumHandlers()
             replayGainStateOwner = ReplayGainStateOwner(this, stack.compositePlayer).also { it.start() }
+            vocalSeparationStateOwner = com.mica.music.media.vocalsep.VocalSeparationStateOwner(
+                this,
+                stack.compositePlayer,
+            ).also { it.start() }
         }
 
         playbackEngineCoordinator = ServicePlaybackEngineCoordinator(
@@ -861,6 +866,8 @@ class MicaMediaService : MediaSessionService() {
         stack.compositePlayer.shouldDeferUserPlayIntent = null
         replayGainStateOwner?.release()
         replayGainStateOwner = null
+        vocalSeparationStateOwner?.release()
+        vocalSeparationStateOwner = null
         playbackStateCoordinator?.release()
         playbackStateCoordinator = null
         playbackWidgetSession?.close()
@@ -885,6 +892,7 @@ class MicaMediaService : MediaSessionService() {
         MicaEqualizerManager.onReplayGainDspActiveChanged = null
         MicaEqualizerManager.onChannelBalanceDspActiveChanged = null
         MicaEqualizerManager.onSoundFxDspActiveChanged = null
+        com.mica.music.media.vocalsep.VocalSeparationManager.onDspActiveChanged = null
         MicaSpectrumAnalyzer.onEnabledChanged = null
         MicaEqualizerManager.release()
     }
@@ -1012,6 +1020,12 @@ class MicaMediaService : MediaSessionService() {
             }
         }
 
+        com.mica.music.media.vocalsep.VocalSeparationManager.onDspActiveChanged = { enabled ->
+            mainHandler.post {
+                audioPipelineCoordinator?.onVocalSeparationDspEnabledChanged(enabled)
+            }
+        }
+
         MicaSpectrumAnalyzer.onEnabledChanged = { enabled ->
             mainHandler.post {
                 audioPipelineCoordinator?.onSpectrumTapEnabledChanged(enabled)
@@ -1082,6 +1096,8 @@ class MicaMediaService : MediaSessionService() {
                 channelBalanceDspEnabled =
                     ChannelBalancePreferences.balancePercent(this) != ChannelBalancePreferences.CENTER,
                 soundFxDspEnabled = SoundFxPreferences.isDspActive(this),
+                vocalSeparationDspEnabled =
+                    com.mica.music.media.vocalsep.VocalSeparationManager.liveMixer.isActiveForPlayback(),
             ),
             invalidateCircuitBreaker = {
                 audioOffloadCircuitBreaker?.invalidateExternalBoundary()

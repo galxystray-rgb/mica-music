@@ -88,6 +88,8 @@ fun PlayerSheetHost(
     onBrowseAlbum: (AlbumBrowseKey) -> Unit = {},
     onLocateCurrentSong: () -> Unit = {},
     onOverlayFullScreenChange: (Boolean) -> Unit = {},
+    vocalSeparationPort: com.mica.music.audiofx.vocalsep.VocalSeparationPort? = null,
+    onOpenVocalSeparationSettings: () -> Unit = {},
     contentPadding: PaddingValues = PaddingValues(),
     modifier: Modifier = Modifier,
     predictiveBackProgress: Float? = null,
@@ -251,6 +253,8 @@ fun PlayerSheetHost(
                     onOpenSongDetail = onOpenSongDetail,
                     onBrowseArtist = onBrowseArtist,
                     onBrowseAlbum = onBrowseAlbum,
+                    vocalSeparationPort = vocalSeparationPort,
+                    onOpenVocalSeparationSettings = onOpenVocalSeparationSettings,
                     handleBackToClose = false,
                     contentPadding = contentPadding,
                 )

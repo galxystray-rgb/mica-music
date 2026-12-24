@@ -62,6 +62,7 @@ object Routes {
     const val SmbBrowser = HomeShellStateHolder.SMB_BROWSER_ROUTE
     const val Equalizer = "equalizer"
     const val SoundFx = "sound_fx"
+    const val VocalSeparation = "vocal_separation"
     const val About = "about"
     const val VersionUpdate = "version_update"
     const val MetadataDebug = "metadata_debug"
@@ -85,6 +86,7 @@ fun AppNavigationMain(
     loudnessScanPort: LoudnessScanPort,
     playbackCapabilityReportProvider: PlaybackCapabilityReportProvider,
     usbHybridDiagnosticsPort: UsbHybridDiagnosticsPort,
+    vocalSeparationPort: com.mica.music.audiofx.vocalsep.VocalSeparationPort? = null,
 ) {
     val navController = rememberNavController()
     val navBarPadding = WindowInsets.navigationBars.asPaddingValues()
@@ -235,6 +237,9 @@ fun AppNavigationMain(
                 onOpenSoundFx = {
                     coordinator.navigate(Routes.SoundFx)
                 },
+                onOpenVocalSeparation = {
+                    coordinator.navigate(Routes.VocalSeparation)
+                },
                 onOpenEqualizer = {
                     coordinator.navigate(Routes.Equalizer)
                 },
@@ -323,6 +328,24 @@ fun AppNavigationMain(
                 bottomContentClearance = bottomOverlayClearance,
             )
         }
+        composable(Routes.VocalSeparation) {
+            val statusTop = homeStatusBarTopPadding(
+                hideStatusBar = uiSettings.statusBarVisibilityMode.hidesOutsidePlayer,
+            )
+            vocalSeparationPort?.let { port ->
+                com.mica.music.ui.screens.VocalSeparationScreen(
+                    port = port,
+                    onBack = {
+                        navController.popBackStack()
+                    },
+                    contentPadding = PaddingValues(
+                        top = statusTop,
+                        bottom = navBarPadding.calculateBottomPadding(),
+                    ),
+                    bottomContentClearance = bottomOverlayClearance,
+                )
+            }
+        }
         composable(Routes.About) {
             val statusTop = homeStatusBarTopPadding(
                 hideStatusBar = uiSettings.statusBarVisibilityMode.hidesOutsidePlayer,
@@ -382,6 +405,7 @@ fun PlayerSheetOverlay(
     playerController: PlayerController,
     sleepTimer: SleepTimerController,
     uiSettings: AppUiSettings,
+    vocalSeparationPort: com.mica.music.audiofx.vocalsep.VocalSeparationPort? = null,
     contentPadding: PaddingValues = PaddingValues(),
     modifier: Modifier = Modifier,
 ) {
@@ -433,6 +457,11 @@ fun PlayerSheetOverlay(
         },
         onOverlayFullScreenChange = {
             coordinator.overlayFullScreen = it
+        },
+        vocalSeparationPort = vocalSeparationPort,
+        onOpenVocalSeparationSettings = {
+            coordinator.playerExpanded = false
+            coordinator.navigate(Routes.VocalSeparation)
         },
         contentPadding = contentPadding,
         modifier = modifier,

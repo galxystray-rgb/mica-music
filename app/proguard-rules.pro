@@ -37,3 +37,7 @@
 -dontwarn org.ietf.jgss.GSSManager
 -dontwarn org.ietf.jgss.GSSName
 -dontwarn org.ietf.jgss.Oid
+
+# ONNX Runtime Android uses JNI lookup into ai.onnxruntime.* classes.
+-keep class ai.onnxruntime.** { *; }
+-dontwarn ai.onnxruntime.**

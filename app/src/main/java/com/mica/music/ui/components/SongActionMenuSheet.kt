@@ -94,6 +94,9 @@ fun SongActionMenuSheet(
     showPlaybackTuning: Boolean = false,
     playbackTuningLabel: String = stringResource(R.string.tuning_title),
     onPlaybackTuningClick: (() -> Unit)? = null,
+    showVocalSeparation: Boolean = false,
+    vocalSeparationLabel: String = stringResource(R.string.vocal_sep_sheet_title),
+    onVocalSeparationClick: (() -> Unit)? = null,
     showLyricsOffset: Boolean = false,
     showLibraryActions: Boolean = true,
     showFileActions: Boolean = true,
@@ -124,6 +127,9 @@ fun SongActionMenuSheet(
                 showPlaybackTuning = showPlaybackTuning,
                 playbackTuningLabel = playbackTuningLabel,
                 onPlaybackTuningClick = onPlaybackTuningClick,
+                showVocalSeparation = showVocalSeparation,
+                vocalSeparationLabel = vocalSeparationLabel,
+                onVocalSeparationClick = onVocalSeparationClick,
                 showLyricsOffset = showLyricsOffset,
                 showLibraryActions = showLibraryActions,
                 showFileActions = showFileActions,
@@ -173,6 +179,13 @@ fun SongActionMenuSheet(
                     icon = Icons.Outlined.Speed,
                     label = playbackTuningLabel,
                     onClick = onPlaybackTuningClick,
+                )
+            }
+            if (showVocalSeparation && onVocalSeparationClick != null) {
+                SongMenuItem(
+                    icon = Icons.Outlined.Tune,
+                    label = vocalSeparationLabel,
+                    onClick = onVocalSeparationClick,
                 )
             }
             if (showLyricsOffset) {
@@ -327,6 +340,9 @@ private fun LandscapeSongActionMenu(
     showPlaybackTuning: Boolean,
     playbackTuningLabel: String,
     onPlaybackTuningClick: (() -> Unit)?,
+    showVocalSeparation: Boolean = false,
+    vocalSeparationLabel: String = "",
+    onVocalSeparationClick: (() -> Unit)? = null,
     showLyricsOffset: Boolean,
     showLibraryActions: Boolean,
     showFileActions: Boolean,
@@ -341,6 +357,9 @@ private fun LandscapeSongActionMenu(
             }
             if (showPlaybackTuning && onPlaybackTuningClick != null) {
                 add(LandscapeSongMenuEntry(Icons.Outlined.Speed, playbackTuningLabel, onClick = onPlaybackTuningClick))
+            }
+            if (showVocalSeparation && onVocalSeparationClick != null) {
+                add(LandscapeSongMenuEntry(Icons.Outlined.Tune, vocalSeparationLabel, onClick = onVocalSeparationClick))
             }
             if (showLyricsOffset) {
                 add(LandscapeSongMenuEntry(Icons.Outlined.Tune, stringResource(R.string.song_menu_lyrics_offset)) {
@@ -360,6 +379,9 @@ private fun LandscapeSongActionMenu(
         }
         if (showPlaybackTuning && onPlaybackTuningClick != null) {
             add(LandscapeSongMenuEntry(Icons.Outlined.Speed, playbackTuningLabel, onClick = onPlaybackTuningClick))
+        }
+        if (showVocalSeparation && onVocalSeparationClick != null) {
+            add(LandscapeSongMenuEntry(Icons.Outlined.Tune, vocalSeparationLabel, onClick = onVocalSeparationClick))
         }
         if (showLyricsOffset) {
             add(LandscapeSongMenuEntry(Icons.Outlined.Tune, stringResource(R.string.song_menu_lyrics_offset)) {

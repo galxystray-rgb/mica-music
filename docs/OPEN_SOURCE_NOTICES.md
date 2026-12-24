@@ -50,6 +50,8 @@ Last reviewed: **2026-09-11**
 | libebur128（R128 算法参考；未链接其二进制） | MIT License；Mica 的 Kotlin 响度分析器适配其 K-weighting 系数构造和默认声道映射；Copyright (c) 2011 Jan Kokemüller |
 | Schroeder/Freeverb 混响结构（算法参考；未链接第三方二进制） | Public Domain；`SoundFxEngine` 独立实现 comb/allpass、公开 44.1 kHz 延迟表，以及 Jezar 的 `fixedgain` / room / damp 混音映射；未复制 Halcyon / RawS-Music 源码 |
 | Woodworth 球形头 ITD/ILD（算法参考；未链接第三方二进制） | 声学公开模型（头半径 8.75 cm、声速 343 m/s）；`SoundFxEngine` 独立实现分数延迟、对侧阴影与后方扩散；未复制 Halcyon / RawS-Music 源码 |
+| ONNX Runtime Android (`com.microsoft.onnxruntime:onnxruntime-android` **1.26.0**；端侧人声/伴奏分离推理引擎) | MIT License |
+| UVR MDX-Net 预训练人声分离模型（`UVR_MDXNET_9482.onnx` / `UVR-MDX-NET-Voc_FT.onnx`；仅按需下载，不打入 APK） | MIT License（归属 Anjok07 / Ultimate Vocal Remover、aufr33、kuielab MDX-Net） |
 
 ## Bundled Assets (non-Maven)
 

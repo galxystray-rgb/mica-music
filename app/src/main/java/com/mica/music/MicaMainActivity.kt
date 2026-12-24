@@ -337,6 +337,7 @@ override fun onConfigurationChanged(newConfig: Configuration) {
                             playerController = playerController,
                             uiSettings = uiSettings,
                             loudnessScanPort = (application as MicaApp).loudnessScanPort,
+                            vocalSeparationPort = (application as MicaApp).vocalSeparationPort,
                             playbackCapabilityReportProvider = (application as MicaApp).playbackCapabilityReportProvider,
                             usbHybridDiagnosticsPort = (application as MicaApp).usbHybridDiagnosticsPort,
                         )
@@ -393,6 +394,7 @@ override fun onConfigurationChanged(newConfig: Configuration) {
                         playerController = playerController,
                         sleepTimer = viewModel.sleepTimer,
                         uiSettings = uiSettings,
+                        vocalSeparationPort = (application as MicaApp).vocalSeparationPort,
                         contentPadding = WindowInsets.navigationBars.asPaddingValues(),
                     )
                 }

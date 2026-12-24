@@ -143,6 +143,8 @@ fun AboutScreen(
             LicenseRow(stringResource(R.string.about_license_ebur128_name), "MIT License")
             LicenseRow(stringResource(R.string.about_license_freeverb_name), "Public Domain")
             LicenseRow(stringResource(R.string.about_license_woodworth_name), stringResource(R.string.about_license_woodworth_license))
+            LicenseRow(stringResource(R.string.about_license_onnxruntime_name), "MIT License")
+            LicenseRow(stringResource(R.string.about_license_uvr_mdxnet_name), stringResource(R.string.about_license_uvr_mdxnet_license))
             AboutParagraph(
                 stringResource(R.string.about_licenses_footer),
             )

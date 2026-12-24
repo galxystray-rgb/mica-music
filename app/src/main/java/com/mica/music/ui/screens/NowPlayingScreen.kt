@@ -199,6 +199,8 @@ fun NowPlayingContent(
     onOpenSongDetail: (String) -> Unit = {},
     onBrowseArtist: (String) -> Unit = {},
     onBrowseAlbum: (AlbumBrowseKey) -> Unit = {},
+    vocalSeparationPort: com.mica.music.audiofx.vocalsep.VocalSeparationPort? = null,
+    onOpenVocalSeparationSettings: () -> Unit = {},
     customLayoutEditRequested: Boolean = false,
     onCustomLayoutEditRequestConsumed: () -> Unit = {},
     contentPadding: PaddingValues = PaddingValues(),
@@ -1439,6 +1441,8 @@ fun NowPlayingContent(
             onOpenSongDetail = onOpenSongDetail,
             onBrowseArtist = onBrowseArtist,
             onBrowseAlbum = onBrowseAlbum,
+            vocalSeparationPort = vocalSeparationPort,
+            onOpenVocalSeparationSettings = onOpenVocalSeparationSettings,
         )
     }
 }

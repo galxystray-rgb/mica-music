@@ -22,6 +22,9 @@
     <string name="about_license_freeverb_name">Schroeder/Freeverb Reverb (algorithm reference)</string>
     <string name="about_license_woodworth_name">Woodworth Spherical-Head ITD/ILD (algorithm reference)</string>
     <string name="about_license_woodworth_license">Public Acoustic Model</string>
+    <string name="about_license_onnxruntime_name">ONNX Runtime Android (on-device vocal separation)</string>
+    <string name="about_license_uvr_mdxnet_name">UVR MDX-Net Models (optional on-demand download)</string>
+    <string name="about_license_uvr_mdxnet_license">MIT License (Anjok07 / aufr33 / kuielab MDX-Net)</string>
     <string name="about_licenses_footer">Full open-source notices are maintained in docs/OPEN_SOURCE_NOTICES.md</string>
     <string name="about_section_playback_capabilities">Playback Capabilities</string>
     <string name="about_probing_title">Probing</string>

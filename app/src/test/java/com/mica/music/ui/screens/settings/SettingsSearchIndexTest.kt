@@ -75,6 +75,8 @@ class SettingsSearchIndexTest {
         assertTrue(SettingsSearchIndex.search("HQ", resolveString = zhStrings).any { it.id == "song-list.info" })
         assertTrue(SettingsSearchIndex.search("强制使用逐字歌词样式", resolveString = zhStrings).any { it.id == "lyrics.classic-line-fill" })
         assertTrue(SettingsSearchIndex.search("状态栏歌词", resolveString = zhStrings).any { it.id == "lyrics.external" })
+        assertTrue(SettingsSearchIndex.search("人声分离", resolveString = zhStrings).any { it.id == "audio.vocal-separation" })
+        assertTrue(SettingsSearchIndex.search("伴奏", resolveString = zhStrings).any { it.id == "audio.vocal-separation" })
 
         // English locale queries
         assertTrue(SettingsSearchIndex.search("ReplayGain", resolveString = enStrings).any { it.id == "audio.replaygain" })
@@ -96,6 +98,8 @@ class SettingsSearchIndexTest {
         assertTrue(SettingsSearchIndex.search("marquee", resolveString = enStrings).any { it.id == "playback.photo-stack-immersive-lyrics" })
         assertTrue(SettingsSearchIndex.search("tutorial", resolveString = enStrings).any { it.id == "help.tutorial" })
         assertTrue(SettingsSearchIndex.search("Hi-Res", resolveString = enStrings).any { it.id == "playback.hires-badge" })
+        assertTrue(SettingsSearchIndex.search("vocal separation", resolveString = enStrings).any { it.id == "audio.vocal-separation" })
+        assertTrue(SettingsSearchIndex.search("karaoke", resolveString = enStrings).any { it.id == "audio.vocal-separation" })
     }
 
     @Test

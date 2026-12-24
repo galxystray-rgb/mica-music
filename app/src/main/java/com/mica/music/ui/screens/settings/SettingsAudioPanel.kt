@@ -34,6 +34,7 @@ internal fun AudioSettingsPanel(
     loudnessScanPort: LoudnessScanPort,
     onOpenUsbExclusive: () -> Unit,
     onOpenSoundFx: () -> Unit,
+    onOpenVocalSeparation: () -> Unit = {},
 ) {
     val context = LocalContext.current
     var replayGainMode by remember { mutableStateOf(ReplayGainPreferences.mode(context)) }
@@ -124,6 +125,12 @@ internal fun AudioSettingsPanel(
         modifier = settingsSearchAnchor("audio.sound-fx"),
         subtitle = stringResource(R.string.settings_audio_sound_fx_desc),
         onClick = onOpenSoundFx,
+    )
+    SettingsNavigationRow(
+        title = stringResource(R.string.vocal_sep_title),
+        modifier = settingsSearchAnchor("audio.vocal-separation"),
+        subtitle = stringResource(R.string.vocal_sep_settings_desc),
+        onClick = onOpenVocalSeparation,
     )
 
     SettingsSectionTitle(stringResource(R.string.settings_audio_section_playback))

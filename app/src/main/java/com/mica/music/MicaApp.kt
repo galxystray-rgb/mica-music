@@ -170,6 +170,11 @@ class MicaApp : Application(), InProcessPlaybackBridgeOwner, RemoteRuntimeHost {
         MediaLoudnessScanPort(this)
     }
 
+    /** UI-facing on-device vocal separation seam; ONNX inference and caching remain owned by media. */
+    val vocalSeparationPort: com.mica.music.audiofx.vocalsep.VocalSeparationPort by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
+        com.mica.music.media.vocalsep.MediaVocalSeparationPort(this)
+    }
+
     /** UI-facing playback capability report seam. */
     val playbackCapabilityReportProvider: PlaybackCapabilityReportProvider by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
         MediaPlaybackCapabilityReportProvider(this)

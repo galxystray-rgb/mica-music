@@ -164,6 +164,8 @@ android {
     packaging {
         jniLibs {
             useLegacyPackaging = true
+            // Vocal separation runs on arm64-v8a only; avoid shipping unused 32-bit ONNX Runtime binaries.
+            excludes += "**/armeabi-v7a/libonnxruntime*.so"
         }
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
@@ -233,6 +235,7 @@ dependencies {
     implementation(libs.lyricon.provider)
     implementation(libs.androidx.glance)
     implementation(libs.androidx.glance.appwidget)
+    implementation(libs.onnxruntime.android)
 
     when {
         media3FfmpegLocalAar.exists() -> implementation(files(media3FfmpegLocalAar))

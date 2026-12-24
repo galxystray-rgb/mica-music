@@ -19,6 +19,8 @@ import java.util.ArrayList
 import com.mica.music.media.usbhybrid.UsbHybridPlaybackBinding
 import com.mica.music.media.usbhybrid.UsbHybridPcmAudioSink
 import com.mica.music.media.usbhybrid.UsbHybridDsdRenderer
+import com.mica.music.media.vocalsep.VocalSeparationAudioSink
+import com.mica.music.media.vocalsep.VocalSeparationManager
 
 @UnstableApi
 internal class MicaRenderersFactory(
@@ -67,11 +69,15 @@ internal class MicaRenderersFactory(
             enableAudioOutputPlaybackParameters = false,
             processorNames = processorChain.processorNamesForDiagnostics(),
         )
-        return SpectrumClockAudioSink(DefaultAudioSink.Builder(context)
+        val baseSink = DefaultAudioSink.Builder(context)
             .setEnableFloatOutput(false)
             .setEnableAudioOutputPlaybackParameters(false)
             .setAudioProcessorChain(processorChain)
-            .build(), spectrumSession)
+            .build()
+        return SpectrumClockAudioSink(
+            VocalSeparationAudioSink(baseSink, VocalSeparationManager.liveMixer),
+            spectrumSession,
+        )
     }
 
     override fun buildAudioRenderers(
@@ -229,7 +235,10 @@ internal class MicaRenderersFactory(
             .setAudioProcessorChain(chain)
             .build()
         return SpectrumClockAudioSink(
-            MicaFloatDspAudioSink(inner, MicaEqualizerSpectrumTap(spectrumSession = spectrumSession)),
+            VocalSeparationAudioSink(
+                MicaFloatDspAudioSink(inner, MicaEqualizerSpectrumTap(spectrumSession = spectrumSession)),
+                VocalSeparationManager.liveMixer,
+            ),
             spectrumSession,
         )
     }

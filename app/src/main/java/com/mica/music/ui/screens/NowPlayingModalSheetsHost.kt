@@ -48,6 +48,7 @@ internal class NowPlayingModalState {
     var pendingDeleteSong by mutableStateOf<Song?>(null)
     var sleepTimerSheetOpen by mutableStateOf(false)
     var playbackTuningSheetOpen by mutableStateOf(false)
+    var vocalSeparationSheetOpen by mutableStateOf(false)
     var lyricsOffsetSheetOpen by mutableStateOf(false)
 
     val hasOpenModal: Boolean
@@ -55,6 +56,7 @@ internal class NowPlayingModalState {
             addToPlaylistSong != null ||
             sleepTimerSheetOpen ||
             playbackTuningSheetOpen ||
+            vocalSeparationSheetOpen ||
             lyricsOffsetSheetOpen
 
     fun openActionMenu(target: Song) {
@@ -67,6 +69,7 @@ internal class NowPlayingModalState {
         pendingDeleteSong = null
         sleepTimerSheetOpen = false
         playbackTuningSheetOpen = false
+        vocalSeparationSheetOpen = false
         lyricsOffsetSheetOpen = false
     }
 }
@@ -102,6 +105,8 @@ internal fun NowPlayingModalSheetsHost(
     onOpenSongDetail: (String) -> Unit,
     onBrowseArtist: (String) -> Unit,
     onBrowseAlbum: (AlbumBrowseKey) -> Unit,
+    vocalSeparationPort: com.mica.music.audiofx.vocalsep.VocalSeparationPort? = null,
+    onOpenVocalSeparationSettings: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -138,6 +143,9 @@ internal fun NowPlayingModalSheetsHost(
         } else {
             context.getString(com.mica.music.R.string.sleep_timer_menu_title)
         }
+        val vocalSepLabel = vocalSeparationPort?.state?.value?.settings?.takeIf { it.isMixingRequired() }?.let { vs ->
+            context.getString(R.string.vocal_sep_menu_active, vs.vocalGainPercent, vs.accompanimentGainPercent)
+        } ?: context.getString(R.string.vocal_sep_sheet_title)
         SongActionMenuSheet(
             song = menuSong,
             onDismiss = { modalState.actionMenuSong = null },
@@ -169,6 +177,12 @@ internal fun NowPlayingModalSheetsHost(
                 modalState.sleepTimerSheetOpen = true
             },
             showPlaybackTuning = playbackTuningAvailable,
+            showVocalSeparation = vocalSeparationPort != null,
+            vocalSeparationLabel = vocalSepLabel,
+            onVocalSeparationClick = {
+                modalState.actionMenuSong = null
+                modalState.vocalSeparationSheetOpen = true
+            },
             showLyricsOffset = true,
             playbackTuningLabel = formatPlaybackTuningMenuLabel(context, surfaceState.playbackTuning),
             onPlaybackTuningClick = {
@@ -229,6 +243,16 @@ internal fun NowPlayingModalSheetsHost(
             onSpeedChange = actions.setPlaybackSpeed,
             onPitchSemitonesChange = actions.setPlaybackPitchSemitones,
             onReset = actions.resetPlaybackTuning,
+            landscape = isLandscapeWindow,
+        )
+    }
+
+    if (modalState.vocalSeparationSheetOpen && vocalSeparationPort != null) {
+        com.mica.music.ui.components.VocalSeparationSheet(
+            song = song,
+            port = vocalSeparationPort,
+            onOpenSettings = onOpenVocalSeparationSettings,
+            onDismiss = { modalState.vocalSeparationSheetOpen = false },
             landscape = isLandscapeWindow,
         )
     }

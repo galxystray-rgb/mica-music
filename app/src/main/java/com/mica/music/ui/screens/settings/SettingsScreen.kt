@@ -76,6 +76,7 @@ fun SettingsScreen(
     onOpenMetadataDebug: () -> Unit,
     onOpenSpatialAudio: () -> Unit,
     onOpenSoundFx: () -> Unit,
+    onOpenVocalSeparation: () -> Unit = {},
     onOpenEqualizer: () -> Unit = {},
     onBrowseSmb: (String) -> Unit = {},
     canOpenCustomPlayerLayoutEditor: Boolean = true,
@@ -155,6 +156,7 @@ fun SettingsScreen(
             entry.id == "help.tutorial" -> showUsageTutorial = true
             entry.target.surface == SettingsIndexSurface.EQUALIZER -> onOpenEqualizer()
             entry.id == "audio.sound-fx" -> onOpenSoundFx()
+            entry.id == "audio.vocal-separation" -> onOpenVocalSeparation()
             else -> {
                 selectedCategory = entry.target.category
                 // Search must respect the same scan-time entry guard as the library panel.
@@ -428,6 +430,7 @@ fun SettingsScreen(
                                         loudnessScanPort = loudnessScanPort,
                                         onOpenUsbExclusive = { detailPage = SettingsDetailPage.USB },
                                         onOpenSoundFx = onOpenSoundFx,
+                                        onOpenVocalSeparation = onOpenVocalSeparation,
                                     )
                                 }
 

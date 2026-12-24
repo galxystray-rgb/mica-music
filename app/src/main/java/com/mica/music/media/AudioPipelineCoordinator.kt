@@ -10,6 +10,7 @@ internal data class AudioPipelineState(
     val replayGainDspEnabled: Boolean = false,
     val channelBalanceDspEnabled: Boolean = false,
     val soundFxDspEnabled: Boolean = false,
+    val vocalSeparationDspEnabled: Boolean = false,
     val pcmSessionLatched: Boolean = false,
 ) {
     val softwareDspRequested: Boolean
@@ -17,7 +18,8 @@ internal data class AudioPipelineState(
             spectrumTapEnabled ||
             replayGainDspEnabled ||
             channelBalanceDspEnabled ||
-            soundFxDspEnabled
+            soundFxDspEnabled ||
+            vocalSeparationDspEnabled
 
     val offloadEnabled: Boolean
         get() = !equalizerEnabled &&
@@ -25,6 +27,7 @@ internal data class AudioPipelineState(
             !replayGainDspEnabled &&
             !channelBalanceDspEnabled &&
             !soundFxDspEnabled &&
+            !vocalSeparationDspEnabled &&
             !pcmSessionLatched &&
             offloadPreferenceEnabled &&
             !circuitOpen
@@ -93,6 +96,13 @@ internal class AudioPipelineCoordinator(
         if (state.soundFxDspEnabled == enabled) return
         updateSoftwareDspState("sound-fx-enabled=$enabled") {
             it.copy(soundFxDspEnabled = enabled)
+        }
+    }
+
+    fun onVocalSeparationDspEnabledChanged(enabled: Boolean) {
+        if (state.vocalSeparationDspEnabled == enabled) return
+        updateSoftwareDspState("vocal-separation-enabled=$enabled") {
+            it.copy(vocalSeparationDspEnabled = enabled)
         }
     }
 
