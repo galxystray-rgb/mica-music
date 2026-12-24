@@ -1,6 +1,6 @@
 # Mica 功能清单
 
-> 最后整理：2026-11-25。以 `exoplayer-only` 已提交 HEAD `90bdd12a`（tag `v0.4.5` / code 60 / Room v35 / targetSdk 36）为准。领域词汇见 [CONTEXT.md](../CONTEXT.md)；近期功能状态见 [CURRENT_FEATURE_STATUS.md](CURRENT_FEATURE_STATUS.md)；文档索引见 [DOC_INDEX.md](DOC_INDEX.md)。
+> 最后核对：2026-12-23（基于 `exoplayer-only` HEAD `ac02cdc` / `v0.4.6` / code 61 / Room v35 / targetSdk 36；上方历史版本段仍按原里程碑归档）。领域词汇见 [CONTEXT.md](../CONTEXT.md)；近期功能状态见 [CURRENT_FEATURE_STATUS.md](CURRENT_FEATURE_STATUS.md)；文档索引见 [DOC_INDEX.md](DOC_INDEX.md)。
 
 ---
 
@@ -128,10 +128,10 @@
 ## 部分实现（有 UI、逻辑未完成）
 
 
-| 功能            | 现状                                                   |
-| ------------- | ---------------------------------------------------- |
-| 分享            | 长按菜单入口在，实际分享未做                                       |
-| 歌手/专辑详情歌曲列表滚动 | 已用 `rememberSaveable` 按歌手/专辑 key 保留；返回列表与返回同一详情均不丢位置 |
+| 功能            | 现状                                                                 |
+| ------------- | ------------------------------------------------------------------ |
+| ~~分享~~        | 已实现（`SongActions.shareSong` 已接入首页长按菜单、播放页弹层与歌曲详情页，支持音频文件分享及文本回退）     |
+| ~~歌手/专辑详情歌曲列表滚动~~ | 已实现（`rememberSaveable` 按歌手/专辑 key 保留；返回列表与返回同一详情均不丢位置）                |
 
 
 ---
@@ -145,16 +145,16 @@
 ### 曲库 / 数据
 
 - [x] **完整曲库 snapshot / AUTO publication authority 收口**：历史 generation 绕过已通过 `MusicLibraryBacking` publication gate、Room-first commit、`storeRevision/storeSyncMutex`、staged lyrics、delta authority 与 ADR-0006 的 token/final-gate 交错测试收口；后续新增共享副作用仍必须遵守 `AGENTS.md` 的逐副作用复验规则。
-- [ ] **大曲库启动后续优化（低优先级）**：当前 `cachedOrder=true` 后测试反馈不卡；仅当实机再次报告冷启动/回后台恢复慢，或日志出现明确瓶颈时再推进。
+- [ ] **大曲库启动后续优化（低优先级）**：当前 `cachedOrder=true` 与 `PersistentSortKeyCache` 磁盘缓存已落地，测试反馈不卡；仅当实机再次报告冷启动/回后台恢复慢，或日志出现明确瓶颈时再推进。
   - 单一 `LibraryUiSnapshot` / sealed library state 一次发布，减少 `songs`、`songIds`、fast-scroll 数据、scan flags 等多个 Compose state 连续更新。
-  - 持久化多字段 `sortKey` / `section`（标题、歌手、专辑、文件夹），用于非当前排序切换时避免现场 `Collator` 排序。
+  - 持久化多字段 `sortKey` / `section`（标题、歌手、专辑、文件夹），用于非当前排序切换时避免现场 `Collator` 排序（已有 `PersistentSortKeyCache` 磁盘缓存，尚未按全字段拆分持久化）。
   - 拆分列表行模型与完整歌曲详情模型；如果超大曲库日志显示 `toSong`、lyrics decode 或 payload map 成为瓶颈，再按需读取歌词/复杂 metadata。
   - 首屏 Ready 之后再延后非首帧任务，如 album-art prune、player connect/bootstrap、歌手/专辑/文件夹分组。
   - 缓存或延迟歌手、专辑、文件夹派生分组；只在大曲库导航日志显示 group/sort 成本明显时启动。
 - [ ] **扫描完成提示样式待讨论**：当前使用首页 Snackbar 展示新增/更新/移除摘要；后续确认是否保留、改为页面内状态，或采用更符合整体视觉的非打断式样式。
 - [x] 外挂 `.lrc` 文件（与音频同目录、同名 `.lrc`；扫描时与内嵌歌词取优）
 - [ ] 外挂歌词：**指定目录** / 多候选命名（artist-title.lrc 等）
-- [ ] 自定义歌词优先级：TTML、LRC;外挂、内嵌
+- [x] 自定义歌词优先级：TTML、LRC；外挂、内嵌（已通过 `LyricsSlot` / `LyricsPriorityChoices` 接入设置页、本地/远端加载与通知歌词）
 
 
 ### 主界面 · 迷你播放器底栏
@@ -166,7 +166,7 @@
 
 ### 设置 / 字体
 
-- [ ] **内置第二套字体**（设置项：系统默认 / 内置字体；默认仍走系统）
+- [ ] **内置第二套字体**（设置项：系统默认 / 内置字体；默认仍走系统；注：已支持用户自导入全局字体与歌词字体，见 `AppFontSettings` / `AppFontImporter`，但尚未随 APK 内置第二套字库）
   - **授权**：随 APK **再分发**须合法——**开源/OFL（如 SIL）/Apache 2.0** 最省事；亦可用明确允许嵌入的商用免费字体，但须在 `NOTICE`/`licenses` 保留版权声明，**不可**仅桌面授权、不可擅自打包 HarmonyOS Sans 等未授权字库。
   - **范围**：中文无衬线 + 等宽（Hi‑Fi 信息行、时间戳）；与 `[DESIGN_SPEC.md](../DESIGN_SPEC.md)` 字号层级一致；**子集化**（常用汉字 + Latin）控制体积。
   - **实现**：`res/font/*.ttf` → `FontFamily`（`[Type.kt](../app/src/main/java/com/mica/music/ui/theme/Type.kt)` 现用 `Default`/`Monospace` 回退，需接入选项并全局 `MicaTheme.typography`）。
@@ -208,7 +208,7 @@
   - 若以后重启，先在真实手机比例下解决“光带随可见纸面重排”的构图规则，再比较多套静态比例资源与轻量运行时着色方案；没有真机矩阵与耗电/GPU 测量前，不把完整 Three.js 运行时带进播放器。
 - [ ] **动态烟云打磨**
 - [x] **粒子封面 WebView 退役**：播放页已切纯 GLES，`d0d5d56e` 已删除 `ThreeParticleCoverHost` 与 `app/src/main/assets/particle_cover`；跨 GPU 兼容性、性能与温控复验归入发布门禁（历史迁移记录见 `[PARTICLE_COVER_OPENGL_MIGRATION.md](PARTICLE_COVER_OPENGL_MIGRATION.md)`）
-- [ ] 播放页 **歌词切换动效**（平滑过渡 / 滚动居中）
+- [x] 播放页 **歌词切换动效**（平滑过渡 / 滚动居中：紧凑歌词 `PlayerLyricsIndexRoll`，展开歌词 `LyricsOwnedPositionMotion` / `LyricsScrollAuthority`）
 - [x] 歌词 **双语**（分隔显示或原文/译文切换）
 
 
@@ -246,7 +246,7 @@
 - [x] **音频管线协调与 offload 熔断**：EQ / 频谱 tap / offload 偏好 / 路由事件统一由 `AudioPipelineCoordinator` 串行处理；offload 失速经 `AudioOffloadCircuitBreaker` 确认后按 build fingerprint 记录失败并回 PCM，设置可手动重试
 - [x] **横屏**播放页基础实现：播放页、队列侧栏及全局窗口横屏布局已接入；视觉、生命周期、音频连续性仍需真机验收
 - [ ] 车机模式
-- [ ] 多文件夹读取（扫描授权仍是单一根目录；这不是已实现的“扁平浏览”模式）
+- [x] 多文件夹读取（多目录 SAF 扫描与自动同步已落地，见 `SettingsLibraryFoldersDialog` / `LibraryFolderEntry`）
 
 
 ### 远期 · 低优先级
@@ -268,8 +268,8 @@
   - **仍保留的通用优化**：模糊背景 `.size(384)` 降采样；`SongCover` `stableMemoryCacheKey`；`[MicaImageLoaders](../app/src/main/java/com/mica/music/imaging/MicaImageLoaders.kt)` 预载。
   - **验收**：平行 / 复古 × 各播放页背景下连续切歌与拖动；无闪帧、无松手跳变。
 - [x] **歌单功能正式化**：歌单已有侧栏列表 / 新建 / 详情 / 播放 / 删除、重命名、导入导出 JSON、歌曲封面与自定义封面管理；持久化已迁至 Room（当前 schema v35）。尚未实现智能歌单条件
-- [ ] **歌曲年份信息**
-  - **月日信息**
+- [x] **歌曲年份信息**（`ReleaseDates` 统一解析与混排，已接入扫描、歌曲详情、专辑/歌手副标题与按年份排序）
+  - [x] **月日信息**（支持规范 `yyyy-MM-dd` 完整发行日期与仅年份混排）
 ---
 
 
